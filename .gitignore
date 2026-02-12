@@ -20,5 +20,8 @@ metals.sbt
 # Cursor
 .cursor/
 
+# Downloaded spec files (re-fetch with ./download-specs.sh)
+spec
+
 # scalafmt
 # keep .scalafmt.conf tracked
