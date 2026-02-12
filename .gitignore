@@ -17,8 +17,9 @@ metals.sbt
 # VS Code
 .vscode/
 
-# Cursor
-.cursor/
+# Cursor (keep rules tracked)
+.cursor/*
+!.cursor/rules/
 
 # Downloaded spec files (re-fetch with ./download-specs.sh)
 spec

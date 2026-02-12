@@ -1,0 +1,21 @@
+---
+description: Always consult the local FastParse and Rocq specification docs before answering questions about parsing or the Rocq language
+alwaysApply: true
+---
+
+# Consult Local Specs First
+
+Before answering questions or generating code that involves **FastParse** or the **Rocq** language, always consult the local specification files under the `spec/` folder:
+
+- **FastParse 3.1.1**: `spec/fastparse/3.1.1/index.html`
+- **Rocq 9.0.1**: `spec/rocq/9.0.1/html/` (includes `index.html`, `basic.html`, `sorts.html`, `assumptions.html`, `definitions.html`, `conversion.html`, `variants.html`, `records.html`, `inductive.html`, `coinductive.html`, `sections.html`, `modules.html`, `primitive.html`, `cic.html`)
+
+## If specs are missing
+
+If the `spec/` directory does not exist or is empty, instruct the user to run:
+
+```bash
+./download-specs.sh
+```
+
+This script downloads the Rocq 9.0.1 reference manual and the FastParse 3.1.1 documentation into the `spec/` folder.
