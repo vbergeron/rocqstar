@@ -1,0 +1,24 @@
+# sbt build artifacts
+target/
+
+# Scala Native output
+.native
+
+# Bloop
+.bloop/
+
+# Metals
+.metals/
+metals.sbt
+
+# BSP
+.bsp/
+
+# VS Code
+.vscode/
+
+# Cursor
+.cursor/
+
+# scalafmt
+# keep .scalafmt.conf tracked
