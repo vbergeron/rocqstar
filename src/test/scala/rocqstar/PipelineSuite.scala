@@ -10,9 +10,9 @@ class PipelineSuite extends munit.FunSuite:
 
     vFiles.foreach { vFile =>
         val baseName   = vFile.getName.stripSuffix(".v")
-        val scalaFile  = printerDir.resolve(s"$baseName.scala").toFile
+        val scalaFile  = printerDir.resolve(s"$baseName.scalatxt").toFile
 
-        test(s"$baseName.v -> $baseName.scala") {
+        test(s"$baseName.v -> $baseName.scalatxt") {
             val input    = Files.readString(vFile.toPath)
             val expected = Files.readString(scalaFile.toPath)
 

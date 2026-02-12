@@ -1,0 +1,23 @@
+sealed trait nat
+
+case object O extends nat
+
+case class S(v0: nat) extends nat
+
+sealed trait bool
+
+case object T extends bool
+
+case object F extends bool
+
+sealed trait list[A]
+
+case object nil extends list[A]
+
+case class cons[A](v0: A, v1: list[A]) extends list[A]
+
+case class point(x: nat, y: nat)
+
+case class labeled[A](label: nat, value: A)
+
+case class color_point(cp_x: nat, cp_y: nat, cp_color: bool)

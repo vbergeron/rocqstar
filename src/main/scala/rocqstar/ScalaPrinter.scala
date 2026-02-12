@@ -3,18 +3,19 @@ package rocqstar
 /** Renders ScalaDecl nodes to formatted Scala 3 source using a StringBuilder. */
 object ScalaPrinter:
 
-    def print(decls: List[ScalaDecl]): String =
+    def print(decls: List[ScalaDecl], indentWidth: Int = 4): String =
         val sb = StringBuilder()
+        val pad = " " * indentWidth
         var first = true
         for decl <- decls do
             if !first then sb.append("\n")
             first = false
-            printDecl(sb, decl)
+            printDecl(sb, decl, pad)
         sb.toString
 
     // ---- Declarations ----
 
-    private def printDecl(sb: StringBuilder, decl: ScalaDecl): Unit = decl match
+    private def printDecl(sb: StringBuilder, decl: ScalaDecl, pad: String): Unit = decl match
         case ScalaDecl.TraitDecl(name, typeParams, isSealed) =>
             if isSealed then sb.append("sealed ")
             sb.append("trait ").append(name)
@@ -31,8 +32,11 @@ object ScalaPrinter:
             printTypeParams(sb, typeParams)
             sb.append("(")
             printParamList(sb, params)
-            sb.append(") extends ")
-            printType(sb, parent)
+            sb.append(")")
+            parent.foreach { p =>
+                sb.append(" extends ")
+                printType(sb, p)
+            }
             sb.append("\n")
 
         case ScalaDecl.DefDecl(name, typeParams, paramLists, returnType, body) =>
@@ -45,7 +49,7 @@ object ScalaPrinter:
             sb.append(": ")
             printType(sb, returnType)
             sb.append(" =\n")
-            printExpr(sb, body, indent = 1)
+            printExpr(sb, body, indent = 1, pad)
             sb.append("\n")
 
     // ---- Type parameters ----
@@ -94,52 +98,53 @@ object ScalaPrinter:
 
     // ---- Expressions (indented, for def body position) ----
 
-    private def appendIndent(sb: StringBuilder, level: Int): Unit =
+    private def appendIndent(sb: StringBuilder, level: Int, pad: String): Unit =
         var i = 0
         while i < level do
-            sb.append("  ")
+            sb.append(pad)
             i += 1
 
-    private def printExpr(sb: StringBuilder, expr: ScalaTerm, indent: Int): Unit = expr match
-        case ScalaTerm.Ref(name) =>
-            appendIndent(sb, indent)
-            sb.append(name)
+    private def printExpr(sb: StringBuilder, expr: ScalaTerm, indent: Int, pad: String): Unit =
+        expr match
+            case ScalaTerm.Ref(name) =>
+                appendIndent(sb, indent, pad)
+                sb.append(name)
 
-        case app: ScalaTerm.Apply =>
-            appendIndent(sb, indent)
-            printApplyInline(sb, app)
+            case app: ScalaTerm.Apply =>
+                appendIndent(sb, indent, pad)
+                printApplyInline(sb, app)
 
-        case ScalaTerm.Lambda(params, body) =>
-            appendIndent(sb, indent)
-            sb.append("(")
-            printParamList(sb, params)
-            sb.append(") => ")
-            printExprInline(sb, body)
+            case ScalaTerm.Lambda(params, body) =>
+                appendIndent(sb, indent, pad)
+                sb.append("(")
+                printParamList(sb, params)
+                sb.append(") => ")
+                printExprInline(sb, body)
 
-        case ScalaTerm.Block(vals, expr) =>
-            // Scala 3 indentation-based block: val defs then expression, all at same indent
-            for v <- vals do
-                appendIndent(sb, indent)
-                sb.append("val ").append(v.name)
-                v.ty.foreach: t =>
-                    sb.append(": ")
-                    printType(sb, t)
-                sb.append(" = ")
-                printExprInline(sb, v.value)
-                sb.append("\n")
-            printExpr(sb, expr, indent)
+            case ScalaTerm.Block(vals, expr) =>
+                // Scala 3 indentation-based block: val defs then expression, all at same indent
+                for v <- vals do
+                    appendIndent(sb, indent, pad)
+                    sb.append("val ").append(v.name)
+                    v.ty.foreach: t =>
+                        sb.append(": ")
+                        printType(sb, t)
+                    sb.append(" = ")
+                    printExprInline(sb, v.value)
+                    sb.append("\n")
+                printExpr(sb, expr, indent, pad)
 
-        case ScalaTerm.MatchExpr(scrutinee, cases) =>
-            appendIndent(sb, indent)
-            printExprInline(sb, scrutinee)
-            sb.append(" match\n")
-            for c <- cases do
-                appendIndent(sb, indent + 1)
-                sb.append("case ")
-                printPattern(sb, c.pattern)
-                sb.append(" => ")
-                printExprInline(sb, c.body)
-                sb.append("\n")
+            case ScalaTerm.MatchExpr(scrutinee, cases) =>
+                appendIndent(sb, indent, pad)
+                printExprInline(sb, scrutinee)
+                sb.append(" match\n")
+                for c <- cases do
+                    appendIndent(sb, indent + 1, pad)
+                    sb.append("case ")
+                    printPattern(sb, c.pattern)
+                    sb.append(" => ")
+                    printExprInline(sb, c.body)
+                    sb.append("\n")
 
     // ---- Expressions (inline, no leading indent) ----
 

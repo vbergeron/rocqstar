@@ -46,6 +46,10 @@ object ScalaCodegen:
             binders.exists(binderContainsProp) ||
             ty.exists(containsProp) ||
             containsProp(body)
+        case Command.Record(_, binders, arity, _, fields) =>
+            binders.exists(binderContainsProp) ||
+            arity.exists(containsProp) ||
+            fields.exists(f => containsProp(f.ty))
 
     // ---- Entry point ----
 
@@ -56,6 +60,7 @@ object ScalaCodegen:
     def translateCommand(cmd: Command): List[ScalaDecl] = cmd match
         case Command.Theorem(_, _, _, _, _) => Nil
         case ind: Command.Inductive         => translateInductive(ind)
+        case rec: Command.Record            => List(translateRecord(rec))
         case defn: Command.Definition       => List(translateDefinition(defn))
         case fp: Command.Fixpoint           =>
             List(translateDefinition(Command.Definition(fp.name, fp.binders, fp.ty, fp.body)))
@@ -87,7 +92,7 @@ object ScalaCodegen:
     ): ScalaDecl =
         val params = ctorParams(ctor, inductiveName)
         if params.isEmpty then ScalaDecl.CaseObjectDecl(ctor.name, parentType)
-        else ScalaDecl.CaseClassDecl(ctor.name, typeParams, params, parentType)
+        else ScalaDecl.CaseClassDecl(ctor.name, typeParams, params, Some(parentType))
 
     /** Extract constructor parameters from binders and/or arrow-chain type annotation. */
     def ctorParams(ctor: Constructor, inductiveName: String): List[ScalaParam] =
@@ -106,6 +111,13 @@ object ScalaCodegen:
             case Arrow(lhs, rhs) => ScalaParam(s"v$idx", translateType(lhs)) :: go(rhs, idx + 1)
             case _               => Nil // final return type, drop it
         go(ty, 0)
+
+    // ---- Record ----
+
+    def translateRecord(rec: Command.Record): ScalaDecl =
+        val typeParams = extractTypeParams(rec.binders)
+        val params     = rec.fields.map(f => ScalaParam(f.name, translateType(f.ty)))
+        ScalaDecl.CaseClassDecl(rec.name, typeParams, params, None)
 
     // ---- Definition ----
 

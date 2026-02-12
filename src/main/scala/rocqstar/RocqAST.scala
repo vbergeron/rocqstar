@@ -35,6 +35,8 @@ enum Binder:
 
 case class Constructor(name: String, binders: List[Binder], ty: Option[Term])
 
+case class RecordField(name: String, ty: Term)
+
 enum Command:
     case Definition(name: String, binders: List[Binder], ty: Option[Term], body: Term)
     case Fixpoint(name: String, binders: List[Binder], ty: Option[Term], body: Term)
@@ -44,4 +46,11 @@ enum Command:
         binders: List[Binder],
         arity: Option[Term],
         constructors: List[Constructor]
+    )
+    case Record(
+        name: String,
+        binders: List[Binder],
+        arity: Option[Term],
+        constructor: String,
+        fields: List[RecordField]
     )

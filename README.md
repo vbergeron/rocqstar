@@ -18,7 +18,7 @@ The tables below cover every construct from the
 | `Fixpoint` | yes | yes | Translated to `def` (Scala `def` is recursive) |
 | `Fixpoint {struct x}` | yes | yes | Annotation parsed and discarded |
 | `Inductive` | yes | yes | `sealed trait` + `case class`/`case object` |
-| `Record` / `Structure` | -- | -- | Planned |
+| `Record` / `Structure` | yes | yes | Translated to `case class` |
 | `Theorem`, `Lemma`, `Fact`, `Remark`, `Corollary`, `Proposition`, `Property` | yes | skipped | Proof obligations -- always filtered out |
 | `Example` | -- | -- | Same syntax as `Definition`, not yet wired |
 | `Variant` | -- | -- | Non-recursive inductive; not yet supported |

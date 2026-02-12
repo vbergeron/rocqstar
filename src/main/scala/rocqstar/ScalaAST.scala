@@ -31,7 +31,7 @@ enum ScalaDecl:
         name: String,
         typeParams: List[String],
         params: List[ScalaParam],
-        parent: ScalaType
+        parent: Option[ScalaType]
     )
     case CaseObjectDecl(name: String, parent: ScalaType)
     case DefDecl(

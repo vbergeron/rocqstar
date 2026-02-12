@@ -59,7 +59,9 @@ object RocqParser:
       "Remark",
       "Corollary",
       "Proposition",
-      "Property"
+      "Property",
+      "Record",
+      "Structure"
     )
 
     private def isIdentStart(c: Char): Boolean =
@@ -248,8 +250,24 @@ object RocqParser:
         Command.Inductive(name, binders.toList, arity, ctors)
     }
 
-    /** A single command (Definition, Fixpoint, Theorem-like, or Inductive). */
-    def command[$: P]: P[Command] = P(definition | fixpoint | theorem | inductive)
+    // ─── Record ─────────────────────────────────────────
+
+    /** A single record field: `ident : type`. */
+    private def recordField[$: P]: P[RecordField] = P(
+      ident ~ ":" ~ term
+    ).map { case (name, ty) => RecordField(name, ty) }
+
+    /** `(Record | Structure) ident binder* (: type)? := ident { field (; field)* } .` */
+    def record[$: P]: P[Command.Record] = P(
+      (kw("Record") | kw("Structure")) ~/ ident ~ binder.rep ~
+          (":" ~ term).? ~ ":=" ~ ident ~ "{" ~
+          recordField ~ (";" ~ recordField).rep ~ "}" ~ "."
+    ).map { case (name, binders, arity, ctor, first, rest) =>
+        Command.Record(name, binders.toList, arity, ctor, first :: rest.toList)
+    }
+
+    /** A single command (Definition, Fixpoint, Theorem-like, Record, or Inductive). */
+    def command[$: P]: P[Command] = P(definition | fixpoint | theorem | record | inductive)
 
     /**
      * A document: sequence of commands. `Pass ~` triggers leading whitespace/comment consumption.
