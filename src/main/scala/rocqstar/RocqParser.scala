@@ -50,6 +50,7 @@ object RocqParser:
       "let",
       "match",
       "return",
+      "struct",
       "then",
       "where",
       "with",
@@ -127,7 +128,7 @@ object RocqParser:
 
     /** Atomic pattern: wildcard `_` or a variable/constructor name. */
     private def pattern0[$: P]: P[Pattern] = P(
-      ("_" ~ !CharPred(isIdentChar)).map(_ => Pattern.PWild)
+      kw("_").map(_ => Pattern.PWild)
           | ident.map(Pattern.PVar(_))
           | ("(" ~/ pattern ~ ")")
     )
@@ -212,6 +213,14 @@ object RocqParser:
         Command.Definition(name, binders.toList, ty, body)
     }
 
+    /** `Fixpoint ident binder* {struct ident}? (: type)? := term .` */
+    def fixpoint[$: P]: P[Command.Fixpoint] = P(
+      kw("Fixpoint") ~/ ident ~ binder.rep ~ ("{" ~ kw("struct") ~ ident ~ "}").? ~
+          (":" ~ term).? ~ ":=" ~ term ~ "."
+    ).map { case (name, binders, _, ty, body) =>
+        Command.Fixpoint(name, binders.toList, ty, body)
+    }
+
     /** `(Theorem | Lemma | ...) ident binder* : type (:= term)? .` */
     def theorem[$: P]: P[Command.Theorem] = P(
       (kw("Theorem") | kw("Lemma") | kw("Fact") | kw("Remark") |
@@ -239,8 +248,8 @@ object RocqParser:
         Command.Inductive(name, binders.toList, arity, ctors)
     }
 
-    /** A single command (Definition, Theorem-like, or Inductive). */
-    def command[$: P]: P[Command] = P(definition | theorem | inductive)
+    /** A single command (Definition, Fixpoint, Theorem-like, or Inductive). */
+    def command[$: P]: P[Command] = P(definition | fixpoint | theorem | inductive)
 
     /**
      * A document: sequence of commands. `Pass ~` triggers leading whitespace/comment consumption.

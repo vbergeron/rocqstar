@@ -9,7 +9,7 @@ Goal: translate **Definitions**, **Inductive**, **Records** and **Fixpoints** fr
 | **Definition** | done | done   | done    | done    | full end-to-end |
 | **Inductive**  | done | done   | done    | done    | full end-to-end |
 | **Record**     | —    | —      | —       | —       | —               |
-| **Fixpoint**   | —    | —      | —       | —       | —               |
+| **Fixpoint**   | done | done   | done    | done    | full end-to-end |
 
 ## ~~Step 1 — Computational Definition end-to-end test~~ DONE
 
@@ -17,7 +17,7 @@ Added computational definitions (`const`, `apply_fun`, `compose`, `let_example`)
 to `definition.v` and created `printer/definition.scala` with expected output.
 The pipeline test passes end-to-end.
 
-## Step 2 — Fixpoint
+## ~~Step 2 — Fixpoint~~ DONE
 
 Fixpoint is structurally almost identical to Definition. The only differences:
 - Uses the `Fixpoint` keyword.

@@ -42,6 +42,10 @@ object ScalaCodegen:
             binders.exists(binderContainsProp) ||
             ty.exists(containsProp) ||
             containsProp(body)
+        case Command.Fixpoint(_, binders, ty, body)     =>
+            binders.exists(binderContainsProp) ||
+            ty.exists(containsProp) ||
+            containsProp(body)
 
     // ---- Entry point ----
 
@@ -53,6 +57,8 @@ object ScalaCodegen:
         case Command.Theorem(_, _, _, _, _) => Nil
         case ind: Command.Inductive         => translateInductive(ind)
         case defn: Command.Definition       => List(translateDefinition(defn))
+        case fp: Command.Fixpoint           =>
+            List(translateDefinition(Command.Definition(fp.name, fp.binders, fp.ty, fp.body)))
 
     // ---- Inductive ----
 

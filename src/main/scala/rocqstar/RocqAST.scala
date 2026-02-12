@@ -37,6 +37,7 @@ case class Constructor(name: String, binders: List[Binder], ty: Option[Term])
 
 enum Command:
     case Definition(name: String, binders: List[Binder], ty: Option[Term], body: Term)
+    case Fixpoint(name: String, binders: List[Binder], ty: Option[Term], body: Term)
     case Theorem(kind: String, name: String, binders: List[Binder], ty: Term, body: Option[Term])
     case Inductive(
         name: String,
